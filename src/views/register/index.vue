@@ -1,95 +1,108 @@
 <template>
-  <div class="login-container">
-    <div class="login-image">
-      <img src="/src/assets/image/register.jpg" alt="Login Image" />
-    </div>
-    <div class="login-card">
-      <div class="login-header">
-        <h1>HomeSync</h1>
-        <p class="tagline">Create your account to get started</p>
-      </div>
-
-      <form @submit.prevent="handleRegister" class="login-form">
-        <div v-if="authStore.state.error" class="error-message">
-          {{ authStore.state.error }}
+  <main class="page">
+    <section class="card">
+      <aside class="hero">
+        <span class="logo" aria-hidden="true">*</span>
+        <div class="hero-copy">
+          <p>You can easily</p>
+          <h2>Connect your personal hub for clarity and productivity</h2>
         </div>
-
-        <div v-else-if="authStore.state.successMessage" class="success-message">
-          {{ authStore.state.successMessage }}
-        </div>
-
-        <FormGroup
-          id="name"
-          label="Full Name"
-          type="text"
-          placeholder="Enter your full name"
-          v-model="form.name"
-          :disabled="authStore.state.loading"
-          required
-        />
-
-        <FormGroup
-          id="email"
-          label="Email"
-          type="email"
-          placeholder="Enter your email"
-          v-model="form.email"
-          :disabled="authStore.state.loading"
-          required
-        />
-
-        <FormGroup
-          id="password"
-          label="Password"
-          type="password"
-          placeholder="Create a password"
-          v-model="form.password"
-          :disabled="authStore.state.loading"
-          required
-        />
-
-        <FormGroup
-          id="password_confirmation"
-          label="Confirm Password"
-          type="password"
-          placeholder="Confirm your password"
-          v-model="form.password_confirmation"
-          :disabled="authStore.state.loading"
-          required
-        />
-        <p
-          v-if="isPasswordFilled"
-          :class="['password-check', isPasswordMatch ? 'match' : 'not-match']"
-        >
-          {{ isPasswordMatch ? "✓ Passwords match" : "✕ Passwords do not match" }}
+      </aside>
+      <div class="form-panel">
+        <span class="logo logo-purple">*</span>
+        <h1>Create an account</h1>
+        <p class="subtitle">
+          Create your tasks, notes, and projects anytime, anywhere - and keep everything
+          flowing in one place.
         </p>
+        <form @submit.prevent="handleRegister">
+          <div class="field">
+            <label for="full-name">Name</label>
+            <input type="text" id="full-name" v-model="form.name" />
+            <p v-if="submitted && !form.name.trim()" class="password-warning">
+              Name must be filled
+            </p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="yourmail@provider.com"
+              v-model="form.email"
+            />
 
-        <BaseButton type="submit" :loading="authStore.state.loading" :disabled="false">
-          Create Account
-        </BaseButton>
-      </form>
+            <p v-if="authStore.state.error" class="password-warning">
+              {{ authStore.state.error }}
+            </p>
+          </div>
 
-      <div class="login-footer">
-        <p>
-          Already have an account?
-          <router-link to="/login">Sign in</router-link>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                id="password"
+                v-model="form.password"
+              />
+              <button
+                type="button"
+                aria-label="Show password"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? "Hide" : "Show" }}
+              </button>
+            </div>
+
+            <p v-if="form.password && !isPasswordValid" class="password-warning">
+              Password must be at least 8 characters
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="password-confirmation">Confirm Password</label>
+            <div class="password-field">
+              <input
+                :type="showConfirmPassword ? 'text' : 'password'"
+                id="password-confirmation"
+                v-model="form.password_confirmation"
+              />
+              <button
+                type="button"
+                aria-label="Show password confirmation"
+                @click="showConfirmPassword = !showConfirmPassword"
+              >
+                {{ showConfirmPassword ? "Hide" : "Show" }}
+              </button>
+            </div>
+
+            <p v-if="isPasswordFilled && !isPasswordMatch" class="password-warning">
+              Password do not match
+            </p>
+          </div>
+
+          <button class="submit" type="submit" :disabled="!canSubmit">Sign Up</button>
+        </form>
+        <div class="divider"><span>or</span></div>
+        <p class="switch">
+          Already have an account? <router-link to="/login">Log In </router-link>
         </p>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 </template>
 
 <script setup>
-import { reactive, computed } from "vue";
+import { reactive, computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import FormGroup from "@/components/FormGroup.vue";
-import BaseButton from "@/components/BaseButton.vue";
-import "@/style/login.css";
 import "@/style/register.css";
 
 const router = useRouter();
 const authStore = useAuthStore();
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+const submitted = ref(false);
 
 let errorTimeout = null;
 
@@ -112,7 +125,35 @@ const isPasswordFilled = computed(() => {
   return form.password && form.password_confirmation;
 });
 
+const isEmailValid = computed(() => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+});
+
+const isPasswordValid = computed(() => {
+  return form.password.length >= 8;
+});
+
+const canSubmit = computed(() => {
+  return (
+    form.name.trim() &&
+    isEmailValid.value &&
+    isPasswordValid.value &&
+    isPasswordMatch.value &&
+    !authStore.state.loading
+  );
+});
+
 const handleRegister = async () => {
+  submitted.value = true;
+  if (
+    !form.name.trim() ||
+    !form.email.trim() ||
+    !form.password ||
+    !form.password_confirmation
+  ) {
+    return;
+  }
+
   authStore.clearError();
 
   if (!isPasswordMatch.value) {
@@ -124,10 +165,12 @@ const handleRegister = async () => {
 
   const result = await authStore.register(form);
 
-  if (result.success) {
+  if (result.requiresVerification || result.success) {
+    localStorage.setItem("otp_expired_at", String(Date.now() + 90 * 1000));
+
     router.push({
       path: "/verify-otp",
-      query: { email: form.email },
+      query: { email_token: result.emailToken },
     });
   }
 

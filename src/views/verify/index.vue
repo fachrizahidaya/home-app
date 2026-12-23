@@ -15,38 +15,47 @@
           {{ authStore.state.successMessage }}
         </div>
 
-        <FormGroup
-          id="otp"
-          label="OTP Code"
-          type="text"
-          placeholder="Enter 6-digit OTP"
-          v-model="form.otp"
-          required
-        />
+        <div class="otp-boxes">
+          <input
+            class="otp-box"
+            type="text"
+            v-for="(_, index) in digits"
+            :key="index"
+            :ref="(el) => (boxRefs[index] = el)"
+            inputmode="numeric"
+            maxlength="1"
+            :value="digits[index]"
+            @input="onInput(index, $event)"
+            @keydown="onKeyDown(index, $event)"
+            @paste="onPaste"
+          />
+        </div>
 
-        <BaseButton type="submit" :loading="verifyLoading"> Verify </BaseButton>
-
-        <BaseButton
-          type="button"
-          :loading="resendLoading"
-          variant="secondary"
-          @click="handleResend"
-          :disabled="remainingTime > 0 || resendLoading"
+        <button
+          class="submit"
+          type="submit"
+          :disabled="otpValue.length < 6 || verifyLoading"
         >
-          <span v-if="remainingTime > 0">Resend in {{ formatTime() }}</span>
-          <span v-else>Resend OTP</span>
-        </BaseButton>
+          {{ verifyLoading ? "Submitting" : "Submit" }}
+        </button>
+        <button
+          class="resend"
+          type="button"
+          :disabled="remainingTime > 0 || resendLoading"
+          @click="handleResend"
+        >
+          <span v-if="remainingTime > 0"> Resend in {{ formatTime() }} </span>
+          <span v-else> Resend OTP </span>
+        </button>
       </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref, onMounted, onUnmounted } from "vue";
+import { reactive, ref, onMounted, onUnmounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import FormGroup from "@/components/FormGroup.vue";
-import BaseButton from "@/components/BaseButton.vue";
 import "@/style/verify-otp.css";
 
 const route = useRoute();
@@ -60,9 +69,46 @@ const verifyLoading = ref(false);
 const resendLoading = ref(false);
 
 const form = reactive({
-  email: route.query.email || "",
+  emailToken: route.query.email_token || "",
   otp: "",
 });
+
+const digits = ref(["", "", "", "", "", ""]);
+const boxRefs = ref([]);
+
+const otpValue = computed(() => digits.value.join(""));
+
+const focusBox = (index) => {
+  boxRefs.value[index]?.focus();
+};
+
+const onInput = (index, event) => {
+  const digit = event?.target?.value?.replace(/\D/g, "").slice(-1);
+  digits.value[index] = digit;
+  event.target.value = digit;
+  form.otp = otpValue.value;
+  if (digit && index < 5) {
+    focusBox(index + 1);
+  }
+};
+
+const onKeyDown = (index, event) => {
+  if (event.key === "Backspace" && !digits.value[index] && index > 0) {
+    focusBox(index - 1);
+  }
+};
+
+const onPaste = (event) => {
+  event.preventDefault();
+  const pasted = event?.clipboardData?.getData("text").replace();
+
+  pasted?.split("").forEach((digit, index) => {
+    digits.value[index] = digit;
+  });
+
+  form.otp = otpValue.value;
+  focusBox(Math.min(pasted?.length, 5));
+};
 
 const remainingTime = ref(0);
 let timer = null;
@@ -120,7 +166,7 @@ const handleVerify = async () => {
 
   try {
     const result = await authStore.verifyOtp({
-      email: form.email,
+      email_token: form.emailToken,
       otp: form.otp,
     });
 
@@ -128,7 +174,6 @@ const handleVerify = async () => {
       router.push({
         path: "/login",
         query: {
-          email: form.email,
           verified: "true",
         },
       });
@@ -151,7 +196,7 @@ const handleResend = async () => {
   resendLoading.value = true;
 
   try {
-    const result = await authStore.resendOtp(form.email);
+    const result = await authStore.resendOtp(form.emailToken);
 
     if (result.success) {
       startCountdown(COUNTDOWN_DURATION);

@@ -1,5 +1,49 @@
 <template>
-  <div class="login-container">
+  <main class="page">
+    <section class="card">
+      <aside class="hero">
+        <span class="logo" aria-hidden="true">*</span>
+        <div class="hero-copy">
+          <p>You can easily</p>
+          <h2>Connect your personal hub for clarity and productivity</h2>
+        </div>
+      </aside>
+      <div class="form-panel">
+        <span class="logo logo-purple">*</span>
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Let's get started.</p>
+        <p v-if="route.query?.verified" class="success-message">
+          Email verified, please login here
+        </p>
+        <p v-if="authStore.state.error" class="password-warning">
+          {{ authStore.state.error }}
+        </p>
+        <form @submit.prevent="handleLogin">
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" v-model="form.email" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" v-model="form.password" />
+            <p class="switch">
+              <router-link to="/forgot-password"> Forgot Password? </router-link>
+            </p>
+          </div>
+          <button class="submit" type="submit" :disabled="authStore.state.loading">
+            Log In
+          </button>
+          <div class="divider">
+            <span>or</span>
+          </div>
+          <p class="switch">
+            Don't have an account? <router-link to="/register"> Sign Up </router-link>
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <!-- <div class="login-container">
     <div class="login-image">
       <img src="/src/assets/image/login.jpg" alt="Login Image" />
     </div>
@@ -55,20 +99,20 @@
         </p>
       </div>
     </div>
-  </div>
+  </div> -->
 </template>
 
 <script setup>
-import { reactive, onMounted } from "vue";
+import { reactive, onMounted, computed, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import FormGroup from "@/components/FormGroup.vue";
-import BaseButton from "@/components/BaseButton.vue";
 import "@/style/login.css";
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const showPassword = ref(false);
+const submitted = ref(false);
 
 let errorTimeout = null;
 
@@ -90,6 +134,16 @@ const form = reactive({
   remember: false,
 });
 
+const isPasswordFilled = computed(() => {
+  return form.password && form.password_confirmation;
+});
+
+const isEmailValid = computed(() => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+});
+
+const canLogin = computed(() => {});
+
 const handleLogin = async () => {
   authStore.clearError();
 
@@ -110,7 +164,7 @@ const handleLogin = async () => {
   if (result.requiresVerification) {
     router.push({
       path: "/verify-otp",
-      query: { email: result.email },
+      query: { email_token: result.emailToken },
     });
     return;
   }
