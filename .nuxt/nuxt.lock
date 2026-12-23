@@ -1,0 +1,12 @@
+{
+  "pid": 41520,
+  "startedAt": 1798018143371,
+  "interactive": false,
+  "command": "dev",
+  "cwd": "/Users/arifburhanthoyib/Documents/work/home-sync",
+  "parentPid": 25977,
+  "port": 3000,
+  "hostname": "::1",
+  "url": "http://[::1]:3000",
+  "baseURL": "/"
+}
