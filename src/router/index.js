@@ -6,6 +6,7 @@ import LoginView from "@/views/login/index.vue";
 import DashboardView from "@/views/dashboard/index.vue";
 import RegisterView from "@/views/register/index.vue";
 import VerifyOtpView from "@/views/verify/index.vue";
+import ForgotPassword from "@/views/login/ForgotPassword.vue";
 
 const routes = [
   {
@@ -22,6 +23,12 @@ const routes = [
     path: "/register",
     name: "Register",
     component: RegisterView,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: "/forgot-password",
+    name: "Forgot Password",
+    component: ForgotPassword,
     meta: { requiresGuest: true },
   },
   {

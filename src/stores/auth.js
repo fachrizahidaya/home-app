@@ -28,8 +28,7 @@ const actions = {
         return {
           success: false,
           requiresVerification: true,
-          email: result.email,
-          message: result.message,
+          emailToken: result.emailToken,
         };
       }
 
@@ -54,13 +53,23 @@ const actions = {
     state.error = null;
 
     try {
-      await authService.register(userData);
+      const result = await authService.register(userData);
 
-      // DO NOT set token or user yet
-      return { success: true };
+      if (result?.requiresVerification) {
+        return {
+          success: false,
+          requiresVerification: true,
+          emailToken: result.emailToken,
+        };
+      }
+
+      return { success: true, emailToken: result?.data?.email_token };
     } catch (error) {
+      const data = error.response?.data;
+      const fieldError = data?.errors && Object.values(data.errors).flat()[0];
+
       state.error =
-        error.response?.data?.message || "Registration failed. Please try again.";
+        fieldError || data?.message || "Registration failed. Please try again.";
       return { success: false };
     } finally {
       state.loading = false;
@@ -84,13 +93,13 @@ const actions = {
     }
   },
 
-  async resendOtp(email) {
+  async resendOtp(emailToken) {
     state.loading = true;
     state.error = null;
     state.successMessage = null; // reset before request
 
     try {
-      await authService.resendOtp({ email });
+      await authService.resendOtp({ email_token: emailToken });
 
       state.successMessage = "OTP has been resent successfully."; // ✅ SET SUCCESS
 

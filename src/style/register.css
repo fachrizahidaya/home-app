@@ -1,29 +1,187 @@
-.username-check {
-  font-size: 0.8rem;
-  margin-top: 0.25rem;
+.page {
+  background: #f4f2fb;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
 }
 
-.username-check.available {
-  color: #16a34a;
+.card {
+  color: white;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(80, 70, 10, 0.12);
+  display: flex;
+  padding: 16px;
+  width: 960px;
+  max-width: 100%;
+  background: #ffffff;
 }
 
-.username-check.taken {
+.hero {
+  width: 42%;
+  border-radius: 20px;
+  min-height: 560px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      ellipse at 78% 42%,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(214, 196, 255, 0.45) 36%,
+      transparent 68%
+    ),
+    linear-gradient(165deg, #9b7dff 0%, #6d4dff 32%, #3b5bdb 68%, #2563eb 100%);
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-copy {
+  margin-top: auto;
+}
+
+.hero-copy p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.hero-copy h2 {
+  margin: 0;
+  max-width: 280px;
+}
+
+.form-panel {
+  flex: 1;
+  padding: 36px 48px 28px;
+}
+
+.logo-purple {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #5b4dff;
+  font-size: 28px;
+}
+
+.form-panel h1 {
+  margin: 0;
+  color: #111111;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  max-width: 360px;
+  color: #8b8b95;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-panel form {
+  margin-top: 28px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: #5b4dff;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 42px;
+}
+
+.password-field button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-warning {
+  margin: 6px 0 0;
   color: #dc2626;
-}
-
-.username-check.checking {
-  color: #6b7280;
-}
-
-.password-check {
   font-size: 12px;
-  margin-top: 6px;
 }
 
-.password-check.match {
-  color: #16a34a; /* green */
+.submit {
+  height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #5b4dff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(91, 77, 255, 0.28);
+  cursor: pointer;
+  width: 100%;
 }
 
-.password-check.not-match {
-  color: #dc2626; /* red */
+.submit:disabled {
+  background: #c5c3e8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px;
+  color: #9a9aa3;
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #ececec;
+}
+
+.switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #6b6b75;
+  font-size: 13px;
+}
+
+.switch a {
+  color: #5b4dff;
+  font-weight: 600;
+  text-decoration: none;
 }

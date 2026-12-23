@@ -45,6 +45,27 @@
   width: 100%;
 }
 
+.otp-boxes {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.otp-box {
+  width: 48px;
+  height: 52px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.otp-box:focus {
+  outline: none;
+  border-color: #5b4dff;
+}
+
 .error-message {
   background: #fee2e2;
   color: #dc2626;
@@ -85,6 +106,42 @@
   transition: stroke-dashoffset 1s linear;
 }
 
+.submit {
+  height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #5b4dff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(91, 77, 255, 0.28);
+  cursor: pointer;
+  width: 100%;
+}
+
+.resend {
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f3f5;
+  color: #3a3a3a;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+
+.submit:disabled {
+  background: #c5c3e8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.resend:disabled {
+  background: #f3f3f5;
+  color: #b0b0b8;
+  cursor: not-allowed;
+}
+
 @media (max-width: 1024px) {
   .otp-card {
     max-width: 380px;
@@ -113,5 +170,11 @@
 
   .otp-header h1 {
     font-size: 1.2rem;
+  }
+
+  .otp-box {
+    width: 40px;
+    height: 46px;
+    font-size: 18px;
   }
 }

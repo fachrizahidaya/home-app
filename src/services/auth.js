@@ -20,7 +20,7 @@ export const authService = {
       if (res?.status === 403 && res.data?.requires_verification) {
         return {
           requiresVerification: true,
-          email: res.data.email,
+          emailToken: res.data.email_token,
           message: res.data.message,
         };
       }
@@ -33,32 +33,42 @@ export const authService = {
   // REGISTER (NO TOKEN YET)
   // =========================
   async register(userData) {
-    const response = await api.post("/auth/register", userData);
+    try {
+      const response = await api.post("/auth/register", userData);
 
-    // Backend returns:
-    // success, message, data { user_id, email, username }
+      // Backend returns:
+      // success, message, data { user_id, email, username }
 
-    return response.data;
+      return response.data;
+    } catch (error) {
+      const res = error?.response;
+      if (res?.data?.requires_verification) {
+        return {
+          requiresVerification: true,
+          emailToken: res.data?.email_token,
+          message: res.data?.message,
+        };
+      }
+
+      throw error;
+    }
   },
 
   // =========================
   // VERIFY OTP (THIS RETURNS TOKEN)
   // =========================
-  async verifyOtp({ email, otp }) {
+  async verifyOtp({ email_token, otp }) {
     const response = await api.post("/auth/verify-otp", {
-      email,
+      email_token,
       otp,
     });
 
-    const { access_token, user } = response.data.data;
+    // const { access_token, user } = response.data.data;
 
-    localStorage.setItem("homesync_token", access_token);
-    localStorage.setItem("homesync_user", JSON.stringify(user));
+    // localStorage.setItem("homesync_token", access_token);
+    // localStorage.setItem("homesync_user", JSON.stringify(user));
 
-    return {
-      token: access_token,
-      user,
-    };
+    return response.data;
   },
 
   // =========================
